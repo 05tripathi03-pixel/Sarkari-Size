@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fast Image Optimizer - Govt Exam Ready</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:#fff;
+min-height:100vh;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.tool{
+width:100%;
+max-width:1000px;
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(20px);
+padding:25px;
+border-radius:20px;
+box-shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+
+.upload{
+border:2px dashed rgba(255,255,255,0.4);
+padding:35px;
+text-align:center;
+border-radius:20px;
+cursor:pointer;
+transition:.3s;
+}
+
+.upload:hover{background:rgba(255,255,255,0.15)}
+
+input[type="file"]{display:none}
+
+.file-name{
+margin-top:10px;
+color:#00eaff;
+font-size:14px;
+word-break:break-all;
+}
+
+.controls{
+margin-top:20px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:15px;
+}
+
+.controls input,select{
+width:100%;
+padding:8px;
+border-radius:8px;
+border:none;
+outline:none;
+margin-top:5px;
+}
+
+button{
+margin-top:20px;
+padding:12px 25px;
+border-radius:30px;
+border:2px solid #00eaff;
+background:transparent;
+color:#00eaff;
+cursor:pointer;
+transition:.3s;
+font-weight:600;
+}
+
+button:hover{
+background:#00eaff;
+color:#000;
+box-shadow:0 0 15px #00eaff;
+}
+
+.preview{
+margin-top:20px;
+text-align:center;
+}
+
+.preview img{
+max-width:100%;
+margin-top:15px;
+border-radius:15px;
+}
+</style>
+</head>
+<body>
+
+<div class="tool">
+
+<div class="upload" id="dropZone">
+<p>Click or Drag Image</p>
+<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp">
+<div class="file-name" id="fileName"></div>
+</div>
+
+<div class="controls">
+
+<div>
+<label>Width (px)</label>
+<input type="number" id="widthInput">
+</div>
+
+<div>
+<label>Height (px)</label>
+<input type="number" id="heightInput">
+</div>
+
+<div>
+<label>Resize (%)</label>
+<input type="number" id="percentInput" value="100">
+</div>
+
+<div>
+<label>Common Sizes</label>
+<select id="ratioSelect">
+<option value="">Select</option>
+<option value="1920x1080">1920×1080 (Full HD)</option>
+<option value="1080x1080">1080×1080 (Instagram)</option>
+<option value="1200x628">1200×628 (Facebook)</option>
+<option value="800x800">800×800</option>
+</select>
+</div>
+
+<div>
+<label>Indian Govt Exam Photo Sizes</label>
+<select id="govtSelect">
+<option value="">Select Exam Size</option>
+<option value="100x120">SSC / Railway (100×120 px)</option>
+<option value="140x160">IBPS / Banking (140×160 px)</option>
+<option value="200x230">UPSC / State PSC (200×230 px)</option>
+<option value="150x200">Police / Defence (150×200 px)</option>
+<option value="240x320">Passport Style (240×320 px)</option>
+<option value="300x300">Signature Upload (300×300 px)</option>
+</select>
+</div>
+
+<div>
+<label>Maintain Aspect</label>
+<select id="aspectToggle">
+<option value="true">Yes</option>
+<option value="false">No</option>
+</select>
+</div>
+
+<div>
+<label>Quality</label>
+<input type="range" id="qualityInput" min="0" max="100" value="90">
+</div>
+
+<div>
+<label>Format</label>
+<select id="formatSelect">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
+</div>
+
+</div>
+
+<button onclick="downloadImage()">Download Image</button>
+
+<div class="preview">
+<h3>Live Preview</h3>
+<img id="previewImage">
+</div>
+
+</div>
+
+<script>
+let originalImage=null;
+let originalWidth=0;
+let originalHeight=0;
+
+const fileInput=document.getElementById("fileInput");
+const dropZone=document.getElementById("dropZone");
+const previewImage=document.getElementById("previewImage");
+const fileName=document.getElementById("fileName");
+
+const widthInput=document.getElementById("widthInput");
+const heightInput=document.getElementById("heightInput");
+const percentInput=document.getElementById("percentInput");
+const aspectToggle=document.getElementById("aspectToggle");
+const qualityInput=document.getElementById("qualityInput");
+const formatSelect=document.getElementById("formatSelect");
+const ratioSelect=document.getElementById("ratioSelect");
+const govtSelect=document.getElementById("govtSelect");
+
+dropZone.onclick=()=>fileInput.click();
+fileInput.onchange=e=>handleFile(e.target.files[0]);
+
+function handleFile(file){
+if(!file) return;
+fileName.textContent="Uploaded: "+file.name;
+
+const reader=new FileReader();
+reader.onload=e=>{
+originalImage=new Image();
+originalImage.onload=()=>{
+originalWidth=originalImage.width;
+originalHeight=originalImage.height;
+widthInput.value=originalWidth;
+heightInput.value=originalHeight;
+updatePreview();
+}
+originalImage.src=e.target.result;
+}
+reader.readAsDataURL(file);
+}
+
+function updatePreview(){
+if(!originalImage) return;
+let width=parseInt(widthInput.value);
+let height=parseInt(heightInput.value);
+
+const canvas=document.createElement("canvas");
+canvas.width=width;
+canvas.height=height;
+const ctx=canvas.getContext("2d");
+ctx.imageSmoothingQuality="high";
+ctx.drawImage(originalImage,0,0,width,height);
+
+previewImage.src=canvas.toDataURL(formatSelect.value,qualityInput.value/100);
+}
+
+function applySize(value){
+if(!value) return;
+let parts=value.split("x");
+widthInput.value=parts[0];
+heightInput.value=parts[1];
+updatePreview();
+}
+
+ratioSelect.onchange=()=>applySize(ratioSelect.value);
+govtSelect.onchange=()=>applySize(govtSelect.value);
+
+widthInput.oninput=updatePreview;
+heightInput.oninput=updatePreview;
+percentInput.oninput=()=>{
+if(originalWidth){
+widthInput.value=Math.round(originalWidth*(percentInput.value/100));
+heightInput.value=Math.round(originalHeight*(percentInput.value/100));
+updatePreview();
+}
+}
+qualityInput.oninput=updatePreview;
+formatSelect.onchange=updatePreview;
+
+function downloadImage(){
+if(!originalImage) return alert("Upload image first");
+updatePreview();
+const link=document.createElement("a");
+link.href=previewImage.src;
+link.download="exam-ready-image";
+link.click();
+}
+</script>
+
+</body>
+</html>
